@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An animated, beginner-friendly interactive diagram showing how CMD, Git Bash, MobaXterm and PuTTY connect to an AWS EC2 instance over SSH.">
+  <title>SSH Clients Visual — Four Ways Into Your EC2 Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+  <noscript>
+    <style>
+      [data-step] { opacity: 1 !important; visibility: visible !important; }
+      .controls, .step-list { display: none !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+  <a class="skip-link" href="#caption-title">Skip to step explanation</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <p class="eyebrow">AWS EC2 &middot; SSH &middot; Beginner Visual</p>
+        <h1>Four Ways Into Leo&rsquo;s EC2 Shop</h1>
+        <p class="subtitle">
+          Leo rents a shop in the AWS cloud &mdash; his EC2 instance. Watch how he unlocks its
+          secure key-door from home using CMD, Git Bash, MobaXterm, or PuTTY.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span class="brand-tag">#Buildwithvinit</span>
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-pressed="false">
+          <span aria-hidden="true">&#9788;</span> Light mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ======================= SIDEBAR ======================= -->
+    <aside class="sidebar" aria-label="Steps and controls">
+      <div class="controls card">
+        <div class="controls-row">
+          <button id="btn-prev" class="btn" type="button" aria-label="Previous step">&larr; Prev</button>
+          <button id="btn-play" class="btn btn-primary" type="button" aria-label="Pause auto-play">&#10074;&#10074; Pause</button>
+          <button id="btn-next" class="btn" type="button" aria-label="Next step">Next &rarr;</button>
+          <button id="btn-reset" class="btn" type="button" aria-label="Reset to step 1">&#8635; Reset</button>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <p class="controls-note">
+          Auto-plays every 5 seconds. Click any step to pause and explore.
+          Use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> keys too.
+        </p>
+      </div>
+
+      <nav class="card steps-card" aria-label="Diagram steps">
+        <h2 class="card-title">Steps</h2>
+        <ol id="step-list" class="step-list"><!-- Step buttons are built by js/app.js --></ol>
+      </nav>
+
+      <section class="card legend-card" aria-label="Legend for moving objects">
+        <h2 class="card-title">Legend &mdash; moving objects</h2>
+        <ul class="legend-list">
+          <li><span class="legend-icon legend-key" aria-hidden="true">&#128273;</span><span><strong>Gold key</strong> &mdash; authentication: proving it is really Leo</span></li>
+          <li><span class="legend-icon legend-envelope" aria-hidden="true">&#9993;</span><span><strong>Gold envelope</strong> &mdash; the SSH request travelling to EC2</span></li>
+          <li><span class="legend-icon legend-check" aria-hidden="true">&#10003;</span><span><strong>Green check</strong> &mdash; connected: Leo is inside the terminal</span></li>
+          <li><span class="legend-icon legend-cross" aria-hidden="true">&#10005;</span><span><strong>Red cross</strong> &mdash; blocked: this visitor is not allowed in</span></li>
+          <li><span class="legend-icon legend-lock" aria-hidden="true">&#128274;</span><span><strong>Lock</strong> &mdash; security-group filtering at the gate</span></li>
+          <li><span class="legend-icon legend-search" aria-hidden="true">&#128269;</span><span><strong>Magnifying glass</strong> &mdash; troubleshooting common errors</span></li>
+        </ul>
+      </section>
+    </aside>
+
+    <!-- ======================= MAIN ======================= -->
+    <main class="main">
+      <section class="story-map" aria-label="Story map: what each part means">
+        <span class="story-chip"><strong>EC2</strong> = Leo&rsquo;s rented shop</span>
+        <span class="story-chip"><strong>SSH</strong> = secure key-door</span>
+        <span class="story-chip"><strong>Port 22</strong> = staff entrance</span>
+        <span class="story-chip"><strong>.pem file</strong> = shop key</span>
+        <span class="story-chip"><strong>ec2-user</strong> = shop manager&rsquo;s name</span>
+        <span class="story-chip"><strong>Public IPv4</strong> = shop address</span>
+      </section>
+
+      <section class="stage-card" aria-label="Animated SSH diagram">
+        <div class="stage-scroll">
+          <svg id="diagram" viewBox="0 0 1100 620" role="img"
+               aria-label="Animated diagram: Leo at his home computer connects through an SSH client, across the internet, through a security group gate on port 22, into his Amazon Linux EC2 instance.">
+            <title>How four SSH clients connect to an AWS EC2 instance</title>
+            <desc>Step by step, the diagram builds up: the EC2 instance and key pair, then CMD, Git Bash, MobaXterm and PuTTY, then the security group, common errors, and the complete workflow.</desc>
+
+            <defs>
+              <pattern id="dot-grid" width="26" height="26" patternUnits="userSpaceOnUse">
+                <circle class="dot" cx="2" cy="2" r="1.6"></circle>
+              </pattern>
+              <linearGradient id="aws-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop class="stop-aws-1" offset="0%"></stop>
+                <stop class="stop-aws-2" offset="100%"></stop>
+              </linearGradient>
+              <linearGradient id="teal-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop class="stop-teal-1" offset="0%"></stop>
+                <stop class="stop-teal-2" offset="100%"></stop>
+              </linearGradient>
+              <linearGradient id="gold-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop class="stop-gold-1" offset="0%"></stop>
+                <stop class="stop-gold-2" offset="100%"></stop>
+              </linearGradient>
+              <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity="0.35"></feDropShadow>
+              </filter>
+              <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path class="marker-gold" d="M0,0 L10,5 L0,10 z"></path>
+              </marker>
+              <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path class="marker-teal" d="M0,0 L10,5 L0,10 z"></path>
+              </marker>
+              <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path class="marker-red" d="M0,0 L10,5 L0,10 z"></path>
+              </marker>
+            </defs>
+
+            <!-- Stage background -->
+            <rect class="stage-bg" x="0" y="0" width="1100" height="620" rx="18"></rect>
+            <rect x="0" y="0" width="1100" height="620" rx="18" fill="url(#dot-grid)"></rect>
+            <text class="svg-brand" x="1062" y="34" text-anchor="end">#Buildwithvinit</text>
+            <text class="zone-label" x="40" y="52">LEO&rsquo;S HOME</text>
+
+            <!-- ============ Motion paths (dashed, visible per step) ============ -->
+            <path id="path-key" data-step="1" class="flow-path flow-gold"
+                  d="M 285 330 C 430 392, 620 378, 745 300 C 805 262, 855 252, 892 250"
+                  marker-end="url(#arrow-gold)"></path>
+            <path id="path-envelope" data-step="2" class="flow-path flow-gold"
+                  d="M 288 128 C 420 66, 610 66, 712 128 C 790 176, 845 222, 892 244"
+                  marker-end="url(#arrow-gold)"></path>
+            <path id="path-blocked" data-step="6" class="flow-path flow-red"
+                  d="M 668 48 C 700 74, 718 104, 726 138 C 706 104, 690 76, 668 48"
+                  marker-end="url(#arrow-red)"></path>
+            <path id="path-lock" data-step="6" class="flow-path flow-blue"
+                  d="M 732 128 L 732 322 L 732 128"></path>
+            <path id="path-magnifier" data-step="7" class="flow-path flow-faint"
+                  d="M 110 456 L 990 456 L 110 456"></path>
+            <path id="path-workflow" data-step="8" class="flow-path flow-green"
+                  d="M 92 564 L 1008 564 C 1040 564, 1040 588, 1008 588 L 92 588 C 60 588, 60 564, 92 564"
+                  marker-end="url(#arrow-teal)"></path>
+
+            <!-- ============ STEP 1: Home, key file, EC2 shop ============ -->
+            <g data-step="1">
+              <!-- Home computer card -->
+              <g filter="url(#soft-shadow)">
+                <rect class="card-home" x="40" y="66" width="242" height="196" rx="16"></rect>
+                <path class="roof" d="M 58 104 L 161 74 L 264 104"></path>
+                <rect class="monitor" x="102" y="118" width="132" height="84" rx="8"></rect>
+                <rect class="monitor-screen" x="110" y="126" width="116" height="68" rx="5"></rect>
+                <text class="mono monitor-text" x="118" y="146">ssh -i "key.pem"</text>
+                <text class="mono monitor-text" x="118" y="164">ec2-user@54.12.34.56</text>
+                <text class="mono monitor-ok" x="118" y="184">&#10003; connected</text>
+                <rect class="monitor-stand" x="156" y="202" width="24" height="10"></rect>
+                <rect class="monitor-stand" x="132" y="212" width="72" height="6" rx="3"></rect>
+                <!-- Leo -->
+                <circle class="leo-head" cx="80" cy="176" r="15"></circle>
+                <path class="leo-body" d="M 58 224 C 58 198, 102 198, 102 224 Z"></path>
+                <text class="label-strong" x="161" y="244" text-anchor="middle">Leo &mdash; home computer</text>
+              </g>
+
+              <!-- .pem key file card -->
+              <g filter="url(#soft-shadow)">
+                <rect class="card-key" x="40" y="282" width="242" height="96" rx="16"></rect>
+                <path class="file-icon" d="M 66 302 h26 l14 14 v42 h-40 z"></path>
+                <path class="file-fold" d="M 92 302 v14 h14"></path>
+                <text class="file-ext" x="86" y="346" text-anchor="middle">.pem</text>
+                <text class="label-strong" x="122" y="316">key.pem &mdash; shop key</text>
+                <text class="label" x="122" y="336">Downloaded once only</text>
+                <text class="label label-warn" x="122" y="356">Keep it private!</text>
+              </g>
+
+              <!-- AWS cloud + EC2 shop -->
+              <g filter="url(#soft-shadow)">
+                <rect class="aws-cloud" x="798" y="52" width="264" height="340" rx="26"></rect>
+                <text class="zone-label zone-aws" x="930" y="80" text-anchor="middle">AWS CLOUD</text>
+                <!-- shop building -->
+                <rect class="shop" x="838" y="118" width="184" height="188" rx="12"></rect>
+                <path class="shop-awning" d="M 830 118 h200 l-12 30 h-176 z"></path>
+                <text class="shop-sign" x="930" y="176" text-anchor="middle">EC2 SHOP</text>
+                <rect class="shop-window" x="854" y="192" width="42" height="42" rx="6"></rect>
+                <rect class="shop-window" x="964" y="192" width="42" height="42" rx="6"></rect>
+                <!-- staff entrance door -->
+                <rect class="shop-door" x="906" y="208" width="48" height="98" rx="6"></rect>
+                <circle class="door-knob" cx="944" cy="258" r="3.5"></circle>
+                <rect class="port-badge" x="898" y="190" width="64" height="20" rx="10"></rect>
+                <text class="port-badge-text" x="930" y="204" text-anchor="middle">PORT 22</text>
+                <text class="label-small" x="930" y="324" text-anchor="middle">staff entrance (SSH door)</text>
+                <!-- info lines -->
+                <circle class="status-dot" cx="846" cy="348" r="5"></circle>
+                <text class="label" x="858" y="352">Amazon Linux &middot; Running</text>
+                <text class="label" x="846" y="372">Shop address: <tspan class="mono label-strong-inline">54.12.34.56</tspan></text>
+                <text class="label" x="846" y="390">Manager: <tspan class="mono label-strong-inline">ec2-user</tspan></text>
+              </g>
+            </g>
+
+
+            <!-- ============ STEP 2: CMD ============ -->
+            <g data-step="2">
+              <text class="zone-label" x="315" y="52">CHOOSE ONE SSH CLIENT</text>
+              <text class="internet-label" x="560" y="38" text-anchor="middle">INTERNET</text>
+              <g filter="url(#soft-shadow)">
+                <rect class="client-card client-cmd" x="315" y="66" width="172" height="132" rx="12"></rect>
+                <rect class="client-head client-head-cmd" x="315" y="66" width="172" height="30" rx="12"></rect>
+                <circle class="win-dot win-red" cx="332" cy="81" r="4.5"></circle>
+                <circle class="win-dot win-gold" cx="348" cy="81" r="4.5"></circle>
+                <circle class="win-dot win-green" cx="364" cy="81" r="4.5"></circle>
+                <text class="client-title" x="428" y="86" text-anchor="middle">1 &middot; CMD</text>
+                <text class="mono client-line" x="327" y="118">C:\&gt; cd Downloads</text>
+                <text class="mono client-line client-cmd-line" x="327" y="140">&gt; ssh -i "key.pem"</text>
+                <text class="mono client-line client-cmd-line" x="339" y="158">ec2-user@54.12.34.56</text>
+                <rect class="pill pill-gold" x="327" y="168" width="148" height="20" rx="10"></rect>
+                <text class="pill-text" x="401" y="182" text-anchor="middle">First time? type: yes</text>
+              </g>
+            </g>
+
+
+            <!-- ============ STEP 3: Git Bash ============ -->
+            <g data-step="3">
+              <g filter="url(#soft-shadow)">
+                <rect class="client-card client-gitbash" x="502" y="66" width="172" height="132" rx="12"></rect>
+                <rect class="client-head client-head-gitbash" x="502" y="66" width="172" height="30" rx="12"></rect>
+                <circle class="win-dot win-red" cx="519" cy="81" r="4.5"></circle>
+                <circle class="win-dot win-gold" cx="535" cy="81" r="4.5"></circle>
+                <circle class="win-dot win-green" cx="551" cy="81" r="4.5"></circle>
+                <text class="client-title" x="615" y="86" text-anchor="middle">2 &middot; GIT BASH</text>
+                <text class="mono client-line" x="514" y="118">$ cd ~/Downloads</text>
+                <text class="mono client-line client-cmd-line" x="514" y="140">$ ssh -i "key.pem"</text>
+                <text class="mono client-line client-cmd-line" x="526" y="158">ec2-user@54.12.34.56</text>
+                <rect class="pill pill-teal" x="514" y="168" width="148" height="20" rx="10"></rect>
+                <text class="pill-text mono" x="588" y="182" text-anchor="middle">chmod 400 key.pem</text>
+              </g>
+            </g>
+
+            <!-- ============ STEP 4: MobaXterm ============ -->
+            <g data-step="4">
+              <g filter="url(#soft-shadow)">
+                <rect class="client-card client-moba" x="315" y="214" width="172" height="142" rx="12"></rect>
+                <rect class="client-head client-head-moba" x="315" y="214" width="172" height="30" rx="12"></rect>
+                <circle class="win-dot win-red" cx="332" cy="229" r="4.5"></circle>
+                <circle class="win-dot win-gold" cx="348" cy="229" r="4.5"></circle>
+                <circle class="win-dot win-green" cx="364" cy="229" r="4.5"></circle>
+                <text class="client-title" x="428" y="234" text-anchor="middle">3 &middot; MOBAXTERM</text>
+                <text class="client-line" x="327" y="262">Session &rarr; <tspan class="label-strong-inline">SSH</tspan></text>
+                <text class="client-line" x="327" y="281">Remote host: <tspan class="mono">54.12.34.56</tspan></text>
+                <text class="client-line" x="327" y="300">Username: <tspan class="mono">ec2-user</tspan></text>
+                <rect class="checkbox" x="327" y="308" width="14" height="14" rx="3"></rect>
+                <path class="checkbox-tick" d="M 330 315 l3 3 l5 -6"></path>
+                <text class="client-line" x="347" y="319">Use private key</text>
+                <text class="mono client-line client-file" x="327" y="343">key.pem &#10003;</text>
+                <rect class="connect-btn" x="419" y="330" width="56" height="18" rx="9"></rect>
+                <text class="connect-btn-text" x="447" y="343" text-anchor="middle">Connect</text>
+              </g>
+            </g>
+
+            <!-- ============ STEP 5: PuTTY ============ -->
+            <g data-step="5">
+              <g filter="url(#soft-shadow)">
+                <rect class="client-card client-putty" x="502" y="214" width="172" height="142" rx="12"></rect>
+                <rect class="client-head client-head-putty" x="502" y="214" width="172" height="30" rx="12"></rect>
+                <circle class="win-dot win-red" cx="519" cy="229" r="4.5"></circle>
+                <circle class="win-dot win-gold" cx="535" cy="229" r="4.5"></circle>
+                <circle class="win-dot win-green" cx="551" cy="229" r="4.5"></circle>
+                <text class="client-title" x="615" y="234" text-anchor="middle">4 &middot; PUTTY</text>
+                <rect class="pill pill-blue" x="514" y="252" width="148" height="20" rx="10"></rect>
+                <text class="pill-text" x="588" y="266" text-anchor="middle">PuTTYgen: .pem &rarr; .ppk</text>
+                <text class="client-line" x="514" y="290">Host Name:</text>
+                <text class="mono client-line client-cmd-line" x="526" y="307">ec2-user@54.12.34.56</text>
+                <text class="client-line" x="514" y="343">Port <tspan class="mono">22</tspan> &middot; <tspan class="mono">key.ppk</tspan></text>
+                <rect class="connect-btn" x="616" y="330" width="46" height="18" rx="9"></rect>
+                <text class="connect-btn-text" x="639" y="343" text-anchor="middle">Open</text>
+              </g>
+            </g>
+
+            <!-- ============ STEP 6: Security group gate ============ -->
+            <g data-step="6">
+              <rect class="unknown-ip" x="640" y="18" width="150" height="30" rx="15"></rect>
+              <text class="unknown-ip-text" x="715" y="37" text-anchor="middle">Other IP address</text>
+              <g filter="url(#soft-shadow)">
+                <rect class="gate" x="690" y="100" width="84" height="258" rx="14"></rect>
+                <path class="gate-bar" d="M 706 168 V 300 M 722 168 V 300 M 738 168 V 300 M 754 168 V 300"></path>
+                <path class="gate-shield" d="M 732 112 l16 6 v14 c0 12 -7 20 -16 25 c-9 -5 -16 -13 -16 -25 v-14 z"></path>
+                <path class="gate-shield-tick" d="M 724 133 l6 6 l11 -12"></path>
+                <text class="gate-title" x="732" y="178" text-anchor="middle">SECURITY</text>
+                <text class="gate-title" x="732" y="194" text-anchor="middle">GROUP</text>
+                <rect class="gate-plate gate-plate-ssh" x="698" y="204" width="68" height="34" rx="8"></rect>
+                <text class="gate-plate-text" x="732" y="218" text-anchor="middle">SSH</text>
+                <text class="gate-plate-sub" x="732" y="232" text-anchor="middle">TCP 22</text>
+                <rect class="gate-plate gate-plate-allow" x="698" y="246" width="68" height="34" rx="8"></rect>
+                <text class="gate-plate-text" x="732" y="260" text-anchor="middle">ALLOW</text>
+                <text class="gate-plate-sub" x="732" y="274" text-anchor="middle">My IP &#10003;</text>
+                <rect class="gate-plate gate-plate-block" x="698" y="288" width="68" height="34" rx="8"></rect>
+                <text class="gate-plate-text" x="732" y="302" text-anchor="middle">BLOCK</text>
+                <text class="gate-plate-sub" x="732" y="316" text-anchor="middle">others &#10005;</text>
+                <text class="gate-caption" x="732" y="346" text-anchor="middle">the gatekeeper</text>
+              </g>
+              <rect class="my-ip-pill" x="648" y="366" width="168" height="24" rx="12"></rect>
+              <text class="my-ip-text" x="732" y="382" text-anchor="middle">My IP: 203.0.113.10/32</text>
+            </g>
+
+
+
+            <!-- ============ STEP 7: Common errors ============ -->
+            <g data-step="7">
+              <rect class="errors-panel" x="40" y="402" width="1020" height="92" rx="16"></rect>
+              <text class="panel-title panel-title-red" x="58" y="426">COMMON ERRORS &mdash; CHECK THESE FIRST</text>
+              <g class="error-card">
+                <rect x="55" y="436" width="190" height="48" rx="10"></rect>
+                <text class="error-title" x="68" y="455">Permission denied</text>
+                <text class="error-fix" x="68" y="473">Wrong key or wrong username</text>
+              </g>
+              <g class="error-card">
+                <rect x="257" y="436" width="190" height="48" rx="10"></rect>
+                <text class="error-title" x="270" y="455">Connection timed out</text>
+                <text class="error-fix" x="270" y="473">Security group, IP, or port 22</text>
+              </g>
+              <g class="error-card">
+                <rect x="459" y="436" width="190" height="48" rx="10"></rect>
+                <text class="error-title" x="472" y="455">Unprotected key file</text>
+                <text class="error-fix mono" x="472" y="473">chmod 400 key.pem</text>
+              </g>
+              <g class="error-card">
+                <rect x="661" y="436" width="190" height="48" rx="10"></rect>
+                <text class="error-title" x="674" y="455">Wrong username</text>
+                <text class="error-fix" x="674" y="473">Amazon Linux = ec2-user</text>
+              </g>
+              <g class="error-card">
+                <rect x="863" y="436" width="190" height="48" rx="10"></rect>
+                <text class="error-title" x="876" y="455">Wrong key</text>
+                <text class="error-fix" x="876" y="473">Use the matching .pem / .ppk</text>
+              </g>
+            </g>
+
+
+            <!-- ============ STEP 8: Complete workflow ============ -->
+            <g data-step="8">
+              <rect class="connected-badge" x="862" y="86" width="136" height="22" rx="11"></rect>
+              <text class="connected-badge-text" x="930" y="101" text-anchor="middle">&#10003; CONNECTED</text>
+
+              <rect class="workflow-panel" x="40" y="508" width="1020" height="90" rx="16"></rect>
+              <text class="panel-title panel-title-green" x="58" y="532">COMPLETE WORKFLOW</text>
+
+              <g class="workflow-box">
+                <rect x="52" y="544" width="180" height="40" rx="10"></rect>
+                <text class="workflow-main" x="142" y="562" text-anchor="middle">Home computer</text>
+                <text class="workflow-sub" x="142" y="577" text-anchor="middle">Leo, with key.pem</text>
+              </g>
+              <path class="workflow-arrow" d="M 236 564 H 250" marker-end="url(#arrow-teal)"></path>
+              <g class="workflow-box">
+                <rect x="256" y="544" width="180" height="40" rx="10"></rect>
+                <text class="workflow-main" x="346" y="562" text-anchor="middle">SSH client</text>
+                <text class="workflow-sub" x="346" y="577" text-anchor="middle">any of the four</text>
+              </g>
+              <path class="workflow-arrow" d="M 440 564 H 454" marker-end="url(#arrow-teal)"></path>
+              <g class="workflow-box">
+                <rect x="460" y="544" width="180" height="40" rx="10"></rect>
+                <text class="workflow-main" x="550" y="562" text-anchor="middle">Internet</text>
+                <text class="workflow-sub" x="550" y="577" text-anchor="middle">encrypted SSH tunnel</text>
+              </g>
+              <path class="workflow-arrow" d="M 644 564 H 658" marker-end="url(#arrow-teal)"></path>
+              <g class="workflow-box">
+                <rect x="664" y="544" width="180" height="40" rx="10"></rect>
+                <text class="workflow-main" x="754" y="562" text-anchor="middle">Security Group</text>
+                <text class="workflow-sub" x="754" y="577" text-anchor="middle">port 22 &middot; My IP only</text>
+              </g>
+              <path class="workflow-arrow" d="M 848 564 H 862" marker-end="url(#arrow-teal)"></path>
+              <g class="workflow-box workflow-box-final">
+                <rect x="868" y="544" width="180" height="40" rx="10"></rect>
+                <text class="workflow-main" x="958" y="562" text-anchor="middle">EC2 terminal</text>
+                <text class="workflow-sub mono" x="958" y="577" text-anchor="middle">[ec2-user@shop ~]$</text>
+              </g>
+            </g>
+
+
+            <!-- ============ Moving objects (top layer) ============ -->
+            <!-- Gold key mover: authentication (from step 1) -->
+            <g data-step="1" class="mover" aria-hidden="true">
+              <g class="mover-badge mover-badge-gold">
+                <circle r="17"></circle>
+                <circle class="icon-key-ring" cx="-6" cy="0" r="5.5"></circle>
+                <path class="icon-key-stem" d="M -1 0 H 11 M 7 0 v5 M 11 0 v6"></path>
+              </g>
+              <animateMotion dur="7s" repeatCount="indefinite">
+                <mpath href="#path-key"></mpath>
+              </animateMotion>
+            </g>
+            <!-- Gold envelope mover: SSH request (from step 2) -->
+            <g data-step="2" class="mover" aria-hidden="true">
+              <g class="mover-badge mover-badge-gold">
+                <circle r="17"></circle>
+                <rect class="icon-envelope" x="-10" y="-7" width="20" height="14" rx="2"></rect>
+                <path class="icon-envelope-flap" d="M -10 -7 L 0 2 L 10 -7"></path>
+              </g>
+              <animateMotion dur="6s" repeatCount="indefinite">
+                <mpath href="#path-envelope"></mpath>
+              </animateMotion>
+            </g>
+            <!-- Lock mover: security filtering (from step 6) -->
+            <g data-step="6" class="mover" aria-hidden="true">
+              <g class="mover-badge mover-badge-blue">
+                <circle r="16"></circle>
+                <path class="icon-lock-shackle" d="M -5 -2 v-3 a5 5 0 0 1 10 0 v3"></path>
+                <rect class="icon-lock-body" x="-7" y="-2" width="14" height="11" rx="2.5"></rect>
+                <circle class="icon-lock-hole" cx="0" cy="3.5" r="1.8"></circle>
+              </g>
+              <animateMotion dur="8s" repeatCount="indefinite">
+                <mpath href="#path-lock"></mpath>
+              </animateMotion>
+            </g>
+            <!-- Red cross mover: blocked visitor (from step 6) -->
+            <g data-step="6" class="mover" aria-hidden="true">
+              <g class="mover-badge mover-badge-red">
+                <circle r="15"></circle>
+                <path class="icon-cross" d="M -5 -5 L 5 5 M 5 -5 L -5 5"></path>
+              </g>
+              <animateMotion dur="4.5s" repeatCount="indefinite">
+                <mpath href="#path-blocked"></mpath>
+              </animateMotion>
+            </g>
+            <!-- Magnifying glass mover: troubleshooting (from step 7) -->
+            <g data-step="7" class="mover" aria-hidden="true">
+              <g class="mover-badge mover-badge-search">
+                <circle class="icon-search-lens" cx="-3" cy="-3" r="9"></circle>
+                <path class="icon-search-handle" d="M 4 4 L 12 12"></path>
+              </g>
+              <animateMotion dur="9s" repeatCount="indefinite">
+                <mpath href="#path-magnifier"></mpath>
+              </animateMotion>
+            </g>
+            <!-- Green check mover: connected (from step 8) -->
+            <g data-step="8" class="mover" aria-hidden="true">
+              <g class="mover-badge mover-badge-green">
+                <circle r="16"></circle>
+                <path class="icon-check" d="M -7 0 l5 5 l9 -10"></path>
+              </g>
+              <animateMotion dur="8s" repeatCount="indefinite">
+                <mpath href="#path-workflow"></mpath>
+              </animateMotion>
+            </g>
+          </svg>
+        </div>
+        <p class="stage-hint">Tip: on small screens, swipe sideways to explore the full diagram.</p>
+      </section>
+
+      <!-- ======================= CAPTION ======================= -->
+      <section class="caption-card" aria-labelledby="caption-title">
+        <div class="caption-head">
+          <p id="caption-step-count" class="caption-step-count">Step 1 of 8</p>
+          <h2 id="caption-title" tabindex="-1">1. EC2 and Key Pair &mdash; Leo&rsquo;s Shop and Its Key</h2>
+        </div>
+        <div class="caption-grid">
+          <div class="caption-block">
+            <h3>In Plain Words</h3>
+            <p id="caption-plain">Leo has rented a shop in the cloud. The shop has an address, a staff entrance, a manager&rsquo;s name, and one special key that only Leo holds.</p>
+          </div>
+          <div class="caption-block">
+            <h3>Technical Explanation</h3>
+            <p id="caption-technical">The Amazon Linux EC2 instance is running with a public IPv4 address. SSH listens on TCP port 22, the default user is ec2-user, and the downloaded .pem file is the private half of the key pair.</p>
+          </div>
+          <div class="caption-block caption-commands-block">
+            <div class="commands-head">
+              <h3>Commands / Actions</h3>
+              <button id="btn-copy" class="btn btn-small" type="button">Copy</button>
+            </div>
+            <pre class="commands"><code id="caption-commands">AWS Console &rarr; EC2 &rarr; Launch instance
+Key pair: create/download key.pem (once only)
+Note the instance Public IPv4 address</code></pre>
+          </div>
+          <div class="caption-block">
+            <h3>Watch the Picture</h3>
+            <p id="caption-watch">Find the EC2 shop on the right, its PORT 22 staff entrance, and the gold key travelling from Leo&rsquo;s key.pem file to the door.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Built for beginners learning AWS &middot; <span class="brand-tag-inline">#Buildwithvinit</span></p>
+        <p class="footer-note">Example IP addresses are shown for learning only. Never share your real .pem private key.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
