@@ -234,7 +234,7 @@ function buildStepButtons() {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "step-btn";
-    button.dataset.step = String(stepNumber);
+    button.dataset.stepNumber = String(stepNumber);
     button.setAttribute(
       "aria-label",
       "Step " + stepNumber + ": " + step.title + " — " + step.subtitle
