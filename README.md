@@ -7,8 +7,6 @@ instance.
 Pure HTML, CSS, and JavaScript. No dependencies, no build step, GitHub Pages
 ready.
 
-**#Buildwithvinit**
-
 ---
 
 ## The story
@@ -238,8 +236,6 @@ ssh-clients-visual/
   system fonts, keeping the project dependency-free. To load the real font,
   add a Google Fonts `<link>` in `index.html` — that is the only change
   needed.
-- **Branding:** search for `#Buildwithvinit` in `index.html` and this README
-  to swap in your own tag.
 
 ## Security notes
 
@@ -254,4 +250,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-Built for beginners learning AWS. **#Buildwithvinit**
+Built for beginners learning AWS.

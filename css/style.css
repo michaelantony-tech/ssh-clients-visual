@@ -135,16 +135,6 @@ h1 {
   gap: 12px;
   flex-wrap: wrap;
 }
-.brand-tag {
-  font-weight: 800;
-  color: #231600;
-  background: linear-gradient(120deg, var(--gold), #ffd479);
-  padding: 8px 14px;
-  border-radius: 999px;
-  box-shadow: var(--shadow);
-}
-.brand-tag-inline { color: var(--gold-deep); font-weight: 800; }
-html[data-theme="dark"] .brand-tag-inline { color: var(--gold); }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -362,7 +352,6 @@ html[data-theme="dark"] .brand-tag-inline { color: var(--gold); }
 
 .stage-bg { fill: var(--stage-bg); }
 .dot { fill: var(--dot); }
-.svg-brand { fill: var(--gold); font-size: 15px; font-weight: 800; }
 .zone-label {
   fill: var(--svg-muted);
   font-size: 14px;
